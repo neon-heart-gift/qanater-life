@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#060a14">
+<title>القناطر الخيرية — حياة</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden;background:#060a14;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#eaf2ff}
+#c{position:fixed;inset:0;display:block;touch-action:none}
+.hud{position:fixed;top:0;right:0;left:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:5}
+.card{background:linear-gradient(180deg,rgba(12,20,38,.92),rgba(9,14,27,.92));border:1px solid rgba(90,140,255,.22);border-radius:14px;padding:7px 11px;backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#money{font-weight:800;font-size:15px;color:#ffd479;white-space:nowrap}
+#money small{display:block;font-size:9px;color:#8fa6c8;font-weight:600;letter-spacing:.4px}
+#energyWrap{flex:1;max-width:150px}
+#energyWrap .lbl{font-size:9px;color:#8fa6c8;font-weight:700;margin-bottom:4px;display:flex;justify-content:space-between}
+#energyBar{height:8px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+#energyFill{height:100%;width:80%;border-radius:6px;background:linear-gradient(90deg,#22e39b,#7cf5c0);transition:width .25s}
+#energyFill.low{background:linear-gradient(90deg,#ff5a5a,#ff9d5a)}
+#placeTag{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%);z-index:5;font-size:12px;padding:6px 12px;border-radius:20px;background:rgba(9,14,27,.86);border:1px solid rgba(90,140,255,.3);opacity:0;transition:opacity .2s;white-space:nowrap;pointer-events:none}
+#placeTag.on{opacity:1}
+#dock{position:fixed;bottom:0;left:0;right:0;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:8px;justify-content:flex-end;align-items:flex-end;z-index:6;pointer-events:none}
+.btn{pointer-events:auto;border:0;border-radius:16px;padding:13px 16px;font-size:14px;font-weight:800;font-family:inherit;color:#04121f;background:linear-gradient(180deg,#5ee0ff,#22b8f0);box-shadow:0 8px 20px rgba(34,184,240,.35);display:flex;align-items:center;gap:7px}
+.btn.ghost{background:linear-gradient(180deg,rgba(20,32,56,.95),rgba(12,20,36,.95));color:#dce9ff;border:1px solid rgba(90,140,255,.28);box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.btn.gold{background:linear-gradient(180deg,#ffe08a,#f0a93a);color:#2a1a00;box-shadow:0 8px 20px rgba(240,169,58,.35)}
+.btn:active{transform:translateY(1px) scale(.985)}
+#stickBase{position:fixed;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(90,140,255,.16),rgba(90,140,255,.05));border:1px solid rgba(120,170,255,.35);z-index:4;display:none}
+#stickKnob{position:fixed;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fe3ff,#2b8ed6);box-shadow:0 0 18px rgba(80,200,255,.6);z-index:4;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(180deg,#0b1426,#070d1a);border-top:1px solid rgba(90,140,255,.28);border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);transform:translateY(110%);transition:transform .28s cubic-bezier(.2,.8,.3,1);max-height:88vh;overflow-y:auto;box-shadow:0 -18px 50px rgba(0,0,0,.6)}
+.sheet.on{transform:translateY(0)}
+.sheet h2{font-size:19px;margin-bottom:3px}
+.sheet .sub{font-size:11px;color:#8fa6c8;margin-bottom:12px}
+.badge{display:inline-block;font-size:9px;font-weight:800;padding:3px 7px;border-radius:6px;margin-inline-start:6px;vertical-align:middle}
+.badge.real{background:rgba(34,227,155,.16);color:#4ff0b0;border:1px solid rgba(34,227,155,.4)}
+.badge.game{background:rgba(255,196,90,.14);color:#ffce74;border:1px solid rgba(255,196,90,.36)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(120,170,255,.13);margin-bottom:8px}
+.row .nm{font-size:13.5px;font-weight:700}
+.row .dt{font-size:10.5px;color:#8fa6c8;margin-top:2px}
+.row .pr{font-size:13px;font-weight:800;color:#ffd479;white-space:nowrap}
+.row .go{background:linear-gradient(180deg,#5ee0ff,#22b8f0);border:0;color:#04121f;font-weight:800;font-size:12px;padding:8px 13px;border-radius:11px;font-family:inherit}
+.row .go[disabled]{opacity:.4}
+.sec{font-size:11px;font-weight:800;color:#7fa3d6;margin:14px 0 8px;letter-spacing:.3px}
+#toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 92px);left:50%;transform:translateX(-50%) translateY(20px);background:rgba(9,18,34,.96);border:1px solid rgba(90,140,255,.35);padding:10px 16px;border-radius:14px;font-size:12.5px;font-weight:700;opacity:0;transition:.25s;z-index:30;pointer-events:none;white-space:nowrap;max-width:92vw}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#mapWrap{position:fixed;inset:0;z-index:25;background:rgba(4,8,16,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+#mapWrap.on{display:flex}
+#mapWrap canvas{border-radius:16px;border:1px solid rgba(90,140,255,.3);max-width:100%;max-height:78vh}
+#mapWrap .t{font-size:13px;color:#9fb6d8;margin-bottom:10px;font-weight:700}
+.close{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:14px;width:38px;height:38px;border-radius:50%;background:rgba(20,32,56,.95);border:1px solid rgba(90,140,255,.3);color:#dce9ff;font-size:18px;font-weight:800}
+
+#interior{position:fixed;inset:0;z-index:18;display:none;background:#060b16}
+#interior.on{display:block}
+#iv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ivTop{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:0;left:0;text-align:center;pointer-events:none}
+#ivName{font-size:19px;font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.8)}
+#ivSub{font-size:11px;color:#9fb6d8;margin-top:3px}
+#ivBtns{position:absolute;left:0;right:0;bottom:0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;gap:9px;background:linear-gradient(180deg,rgba(6,11,22,0),rgba(6,11,22,.9) 45%)}
+.ibtn{border:0;border-radius:16px;padding:15px 16px;font-size:15px;font-weight:800;font-family:inherit;color:#04121f;background:linear-gradient(180deg,#5ee0ff,#22b8f0);box-shadow:0 8px 22px rgba(34,184,240,.3);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ibtn.gold{background:linear-gradient(180deg,#ffe08a,#f0a93a);color:#2a1a00}
+.ibtn.green{background:linear-gradient(180deg,#7cf5c0,#22c98a);color:#04160f}
+.ibtn.ghost{background:rgba(18,28,48,.92);color:#dce9ff;border:1px solid rgba(90,140,255,.28);box-shadow:none;justify-content:center;font-size:13px;padding:12px}
+.ibtn small{font-size:11px;font-weight:700;opacity:.75}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="card" id="money">٢٬٥٠٠ <small>جنيه</small></div>
+  <div class="card" id="energyWrap">
+    <div class="lbl"><span>الطاقة</span><span id="energyPct">80%</span></div>
+    <div id="energyBar"><div id="energyFill"></div></div>
+  </div>
+</div>
+<div id="placeTag"></div>
+<div id="stickBase"></div><div id="stickKnob"></div>
+<div id="dock">
+  <button class="btn ghost" id="bagBtn">🎒</button>
+  <button class="btn ghost" id="taxiBtn">🚌 ميكروباص</button>
+  <button class="btn ghost" id="mapBtn">🗺️</button>
+  <button class="btn gold" id="carBtn">🚗 سوق عربية</button>
+  <button class="btn" id="enterBtn" style="display:none">ادخل</button>
+</div>
+<div id="toast"></div>
+
+<div id="interior">
+  <canvas id="iv"></canvas>
+  <div id="ivTop"><div id="ivName"></div><div id="ivSub"></div></div>
+  <div id="ivBtns"></div>
+</div>
+<div class="sheet" id="sheet"></div>
+<div id="mapWrap"><div class="t">القناطر الخيرية — الخريطة الكاملة</div><canvas id="mapCanvas"></canvas><button class="close" id="mapClose">✕</button></div>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
