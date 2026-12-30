@@ -156,7 +156,7 @@ const TYPES={
 };
 
 // ---- input
-let cam={x:P.x,y:P.y,s:1.15};
+let cam={x:P.x,y:P.y,s:1.45};
 let keys={};
 window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;});
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
@@ -294,41 +294,61 @@ function step(dt){
 function draw(){
   const s=cam.s;
   ctx.setTransform(1,0,0,1,0,0);
-  ctx.fillStyle='#070c17';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#121c2e';ctx.fillRect(0,0,cv.width,cv.height);
   const hw=VW/2/s,hh=VH/2/s;
   const x0=cam.x-hw,x1=cam.x+hw,y0=cam.y-hh,y1=cam.y+hh;
   ctx.setTransform(dpr*s,0,0,dpr*s,dpr*(VW/2-cam.x*s),dpr*(VH/2-cam.y*s));
   // water areas
-  ctx.fillStyle='#0b2b4c';
+  ctx.fillStyle='#16456f';
   for(const p of waterPaths){ctx.fill(p);}
   // river + canals
   for(const c of canalPaths){
-    if(c.w>=100){ctx.strokeStyle='#0a2942';ctx.lineWidth=c.w+14;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(c.p);
-      ctx.strokeStyle='#0e3f6b';ctx.lineWidth=c.w;ctx.stroke(c.p);
-      ctx.strokeStyle='rgba(70,180,255,.16)';ctx.lineWidth=c.w*0.35;ctx.stroke(c.p);}
+    if(c.w>=100){ctx.strokeStyle='#10395c';ctx.lineWidth=c.w+14;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(c.p);
+      ctx.strokeStyle='#1a5b8f';ctx.lineWidth=c.w;ctx.stroke(c.p);
+      ctx.strokeStyle='rgba(120,205,255,.20)';ctx.lineWidth=c.w*0.35;ctx.stroke(c.p);}
   }
   for(const c of canalPaths){
-    if(c.w<100){ctx.strokeStyle='#0d3554';ctx.lineWidth=c.w;ctx.lineCap='round';ctx.stroke(c.p);}
+    if(c.w<100){ctx.strokeStyle='#1a5079';ctx.lineWidth=c.w;ctx.lineCap='round';ctx.stroke(c.p);}
   }
   // buildings
-  ctx.fillStyle='#131f33';ctx.strokeStyle='#1d2c47';ctx.lineWidth=1.2;
+  ctx.save();ctx.translate(1.5,2.2);ctx.fillStyle='rgba(0,0,0,.35)';for(const b of bldPaths){ctx.fill(b);}ctx.restore();
+  ctx.fillStyle='#2b3b57';ctx.strokeStyle='#3d5279';ctx.lineWidth=1.1;
   for(const b of bldPaths){ctx.fill(b);ctx.stroke(b);}
   // roads
   const cells=new Set();
   for(let cx=Math.floor(x0/CELL);cx<=Math.floor(x1/CELL);cx++)
     for(let cy=Math.floor(y0/CELL);cy<=Math.floor(y1/CELL);cy++){const a=grid.get(cx+','+cy);if(a)for(const i of a)cells.add(i);}
   const g={minor:new Path2D(),service:new Path2D(),res:new Path2D(),main:new Path2D()};
+  const labels=[];
   cells.forEach(i=>{const r=D.roads[i],b=roadBox[i];if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)return;
+    if(r[1]&&(r[0]<=5)){let bi=2,bd=1e9;for(let j=2;j<r.length;j+=2){const dd=(r[j]-cam.x)**2+(r[j+1]-cam.y)**2;if(dd<bd){bd=dd;bi=j;}}
+      if(r.length>4){const ax=r[2],ay=r[3],bx=r[4],by=r[5];let a=Math.atan2(by-ay,bx-ax);if(a>1.5708||a<-1.5708)a+=3.14159;
+        labels.push({x:r[bi],y:r[bi+1],a:a,n:D.names[r[1]],d:bd});}}
     const k=r[0]<=4?'main':r[0]===5||r[0]===6||r[0]===8?'res':r[0]===7?'service':'minor';
     const p=g[k];p.moveTo(r[2],r[3]);for(let j=4;j<r.length;j+=2)p.lineTo(r[j],r[j+1]);});
   ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.strokeStyle='#1b2437';ctx.lineWidth=2.4;ctx.stroke(g.minor);
-  ctx.strokeStyle='#2b3a58';ctx.lineWidth=4.4;ctx.stroke(g.service);
-  ctx.strokeStyle='#33456a';ctx.lineWidth=6.4;ctx.stroke(g.res);
-  ctx.strokeStyle='rgba(255,157,61,.12)';ctx.lineWidth=26;ctx.stroke(g.main);
-  ctx.strokeStyle='#8a5a2a';ctx.lineWidth=12;ctx.stroke(g.main);
-  ctx.strokeStyle='#ffb347';ctx.lineWidth=8;ctx.stroke(g.main);
+  ctx.strokeStyle='#26334a';ctx.lineWidth=2.2;ctx.stroke(g.minor);
+  ctx.strokeStyle='#33435f';ctx.lineWidth=4.2;ctx.stroke(g.service);
+  ctx.strokeStyle='#41577d';ctx.lineWidth=7;ctx.stroke(g.res);
+  ctx.strokeStyle='rgba(255,157,61,.10)';ctx.lineWidth=28;ctx.stroke(g.main);
+  ctx.strokeStyle='#7a5220';ctx.lineWidth=13;ctx.stroke(g.main);
+  ctx.strokeStyle='#f0a93a';ctx.lineWidth=9;ctx.stroke(g.main);
   ctx.strokeStyle='rgba(255,220,150,.5)';ctx.lineWidth=2;ctx.stroke(g.main);
+  // street names
+  if(s>=1.0){
+    labels.sort((p,q)=>p.d-q.d);
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 9px system-ui';
+    const seenN=new Set();let dn=0;
+    for(const L of labels){
+      if(dn>=16)break; if(seenN.has(L.n))continue; seenN.add(L.n);
+      const sx=(L.x-cam.x)*s+VW/2, sy=(L.y-cam.y)*s+VH/2;
+      if(sx<40||sx>VW-40||sy<40||sy>VH-60)continue;
+      const w=ctx.measureText(L.n).width;
+      ctx.save();ctx.translate(sx,sy);ctx.rotate(L.a);
+      ctx.fillStyle='rgba(9,16,28,.72)';ctx.fillRect(-w/2-3.5,-6.5,w+7,13);
+      ctx.fillStyle='#b9cdea';ctx.fillText(L.n,0,0.5);ctx.restore();dn++;
+    }
+  }
   // places
   for(let i=0;i<D.places.length;i++){
     const pl=D.places[i];if(pl[0]<x0-80||pl[0]>x1+80||pl[1]<y0-80||pl[1]>y1+80)continue;
@@ -337,7 +357,7 @@ function draw(){
     const r=d<70?11:7.5;
     ctx.beginPath();ctx.arc(pl[0],pl[1],r+3,0,6.2832);ctx.fillStyle=t.c+'22';ctx.fill();
     ctx.beginPath();ctx.arc(pl[0],pl[1],r,0,6.2832);ctx.fillStyle=t.c;ctx.fill();
-    ctx.beginPath();ctx.arc(pl[0],pl[1],r*0.45,0,6.2832);ctx.fillStyle='#06101c';ctx.fill();
+    ctx.font=Math.round(r*1.45)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#08131f';ctx.fillText(t.ic,pl[0],pl[1]+0.5);
   }
   drawEvents(ctx);
   // player character
@@ -387,12 +407,15 @@ function draw(){
   for(let i=0;i<D.places.length;i++){
     const pl=D.places[i];if(pl[0]<x0-80||pl[0]>x1+80||pl[1]<y0-80||pl[1]>y1+80)continue;
     const d=Math.hypot(pl[0]-P.x,pl[1]-P.y);
-    if(d>260)continue;
+    if(d>230)continue;
     const sx=(pl[0]-cam.x)*s+VW/2, sy=(pl[1]-cam.y)*s+VH/2;
+    if(sx<10||sx>VW-10||sy<30||sy>VH-70)continue;
     const t=TYPES[D.types[pl[2]]];
-    ctx.font='600 10px system-ui';ctx.fillStyle='rgba(220,235,255,.78)';
-    const nm=D.names[pl[3]];const short=nm.length>18?nm.slice(0,18)+'…':nm;
-    ctx.fillText(short,sx,sy-16);
+    ctx.font='700 10px system-ui';
+    const nm=D.names[pl[3]];const short=nm.length>16?nm.slice(0,16)+'…':nm;
+    const w=ctx.measureText(short).width;
+    ctx.fillStyle='rgba(9,16,28,.78)';ctx.fillRect(sx-w/2-4,sy-25,w+8,14);
+    ctx.fillStyle='#e6f0ff';ctx.fillText(short,sx,sy-18);
   }
   if(car){ctx.font='700 11px system-ui';ctx.fillStyle='#9fe8ff';ctx.fillText(fmt(Math.round(energy))+' طاقة',VW/2,VH-14);}
   drawBubbles(ctx,VW,VH);
